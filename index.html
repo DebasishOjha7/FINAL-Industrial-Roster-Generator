@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>24/7 Industrial Roster · Strict C Rest Rule</title>
+    <!-- xlsx library for Excel export -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <!-- html2canvas for JPG screenshot -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+        body {
+            background: #f0f4f8;
+            margin: 0;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            display: flex;
+            justify-content: center;
+        }
+        .dashboard {
+            max-width: 1600px;
+            width: 100%;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            overflow: hidden;
+            padding: 2rem;
+        }
+        h1 {
+            font-weight: 500;
+            font-size: 1.8rem;
+            margin: 0 0 0.25rem 0;
+            color: #1a2639;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        h1 small {
+            font-size: 1rem;
+            font-weight: 400;
+            background: #e9ecf3;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            color: #2c3e50;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        .card {
+            background: #f9fafc;
+            border-radius: 24px;
+            padding: 1.5rem;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.02), 0 6px 12px -8px rgba(0,20,40,0.1);
+        }
+        .card h3 {
+            margin-top: 0;
+            margin-bottom: 1.2rem;
+            font-weight: 500;
+            color: #1e3a5f;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .input-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: flex-end;
+            margin-bottom: 1.5rem;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1 1 160px;
+        }
+        .input-group label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #4b5e77;
+        }
+        .input-group input, .input-group select {
+            background: white;
+            border: 1px solid #ccd7e6;
+            border-radius: 16px;
+            padding: 0.7rem 1rem;
+            font-size: 0.95rem;
+            transition: 0.15s;
+        }
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #3b6ea5;
+            box-shadow: 0 0 0 3px rgba(59,110,165,0.15);
+        }
+        button {
+            background: #1e3a5f;
+            color: white;
+            border: none;
+            padding: 0.7rem 1.6rem;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 8px rgba(0,30,60,0.1);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        button.secondary {
+            background: white;
+            color: #1e3a5f;
+            border: 1px solid #bdc9db;
+            box-shadow: none;
+        }
+        button.small-remove {
+            background: #f0eef2;
+            color: #ac3b3b;
+            border: none;
+            box-shadow: none;
+            padding: 2px 8px;
+            margin-left: 8px;
+            font-size: 0.7rem;
+            border-radius: 30px;
+            font-weight: 600;
+            border: 1px solid #e0c9c9;
+            cursor: pointer;
+        }
+        button.small-remove:hover {
+            background: #f5d5d5;
+            color: #a00000;
+        }
+        button:hover {
+            background: #143049;
+            transform: translateY(-2px);
+        }
+        button.secondary:hover {
+            background: #ecf2f9;
+            border-color: #8fa3c0;
+        }
+        .employee-list-area {
+            background: white;
+            border-radius: 20px;
+            padding: 1rem 1.2rem;
+            border: 1px solid #dde5ef;
+            max-height: 240px;
+            overflow-y: auto;
+            font-size: 0.95rem;
+        }
+        .employee-tag {
+            background: #e6edf6;
+            border-radius: 30px;
+            padding: 0.3rem 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            margin: 0.2rem 0.3rem;
+            border: 1px solid #bed0e3;
+        }
+        .settings-summary {
+            background: #e9eff7;
+            border-radius: 18px;
+            padding: 1rem 1.4rem;
+            margin: 1.2rem 0 0.5rem 0;
+            font-weight: 450;
+        }
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin: 1.8rem 0 1.2rem 0;
+            align-items: center;
+        }
+        .roster-wrapper {
+            border: 1px solid #cfddee;
+            border-radius: 24px;
+            overflow: auto;
+            max-height: 500px;
+            background: white;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.02);
+        }
+        table {
+            border-collapse: collapse;
+            min-width: 100%;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+        th {
+            background: #1e3a5f;
+            color: white;
+            font-weight: 500;
+            padding: 0.9rem 0.6rem;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        td {
+            padding: 0.6rem 0.4rem;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: center;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        .shift-A { background-color: #d0f0d0; font-weight: 500; }
+        .shift-B { background-color: #fff7cc; font-weight: 500; }
+        .shift-C { background-color: #fdd9d9; font-weight: 500; }
+        .shift-G { background-color: #d3e5ff; font-weight: 500; }
+        .shift-OFF { background-color: #ffc2c2; color: #a10000; font-weight: 600; }
+        .shift-cover { 
+            background-color: #d4edda; 
+            font-weight: 600; 
+            position: relative;
+            border: 2px solid #28a745;
+        }
+        .shift-cover::after {
+            content: "🔄";
+            font-size: 0.7rem;
+            position: absolute;
+            top: 2px;
+            right: 2px;
+        }
+        .c-violation {
+            background-color: #ffcccc !important;
+            border: 2px solid red !important;
+            position: relative;
+        }
+        .c-violation::after {
+            content: "⚠️";
+            font-size: 0.8rem;
+            position: absolute;
+            top: 0;
+            right: 0;
+        }
+
+        .shift-selector-panel {
+            background: #e9eff7;
+            border-radius: 18px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        .employee-shift-selector {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 30px;
+            border: 1px solid #ccd7e6;
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Summary Table Styles */
+        .summary-section {
+            margin-top: 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 24px;
+            padding: 1.5rem;
+            color: white;
+        }
+        .summary-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+        .summary-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 1rem;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .summary-employee {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            padding-bottom: 0.3rem;
+            border-bottom: 2px solid rgba(255,255,255,0.3);
+            display: flex;
+            justify-content: space-between;
+        }
+        .summary-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .stat-item {
+            flex: 1;
+            min-width: 45px;
+            text-align: center;
+            padding: 0.3rem;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.15);
+            font-size: 0.9rem;
+        }
+        .cover-stat {
+            background: rgba(255,215,0,0.3);
+            border: 1px solid gold;
+        }
+        .rest-badge {
+            background: #dc3545;
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            margin-left: 0.5rem;
+        }
+        .g-cover-badge {
+            background: #28a745;
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            margin-left: 0.5rem;
+        }
+        .footer-note {
+            margin-top: 1.5rem;
+            color: #4d627c;
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+        }
+        .badge {
+            background: #1e3a5f;
+            color: white;
+            border-radius: 30px;
+            padding: 0.25rem 1rem;
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard">
+    <h1>
+        ⚙️ 24/7 Industrial Roster
+        <small id="monthYearHeading">March 2026</small>
+        <span class="rest-badge">C → Next day ONLY B,C,OFF (Strict)</span>
+        <span class="g-cover-badge">G covers OFF days</span>
+    </h1>
+
+    <div class="grid-2">
+        <!-- left: month & rotation -->
+        <div class="card">
+            <h3>📅 Month & rotation</h3>
+            <div class="input-row">
+                <div class="input-group">
+                    <label>Month</label>
+                    <input type="month" id="monthPicker" value="2026-03">
+                </div>
+                <div class="input-group">
+                    <label>Rotation Cycle (days)</label>
+                    <input type="number" id="rotationDays" min="1" max="30" value="2">
+                </div>
+            </div>
+            <div class="settings-summary">
+                ⚡ <span id="rotationDisplay">Rotation every 2 days</span><br>
+                <strong>Strict C Rest Rule:</strong> After C shift → Next day ONLY B, C, or OFF (No A/G)
+            </div>
+        </div>
+
+        <!-- right: employee management -->
+        <div class="card">
+            <h3>👥 Employee Management</h3>
+            <div class="input-row">
+                <div class="input-group" style="flex:2;">
+                    <label>Employee name</label>
+                    <input type="text" id="empName" placeholder="e.g. John Miller">
+                </div>
+                <div class="input-group" style="flex:1;">
+                    <label>Weekly off</label>
+                    <select id="empOffDay">
+                        <option value="Sun">Sunday</option>
+                        <option value="Mon">Monday</option>
+                        <option value="Tue">Tuesday</option>
+                        <option value="Wed">Wednesday</option>
+                        <option value="Thu">Thursday</option>
+                        <option value="Fri">Friday</option>
+                        <option value="Sat">Saturday</option>
+                    </select>
+                </div>
+                <button id="addEmpBtn">➕ Add</button>
+            </div>
+            <div class="employee-list-area" id="employeeListContainer">
+                <span style="color:#8899bb;">Add employees and select their starting shifts</span>
+            </div>
+            
+            <!-- Shift Selection Panel -->
+            <div class="shift-selector-panel">
+                <h4 style="margin:0 0 0.5rem 0;">🎯 Select Starting Shifts</h4>
+                <div id="shiftSelectors"></div>
+                <button id="applyShiftsBtn" style="width:100%; margin-top:0.5rem;">Apply Selected Shifts</button>
+                <button id="resetShiftsBtn" class="secondary" style="width:100%; margin-top:0.5rem;">Reset to A,B,C,G</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="action-bar">
+        <button id="generateBtn">📊 Generate Roster</button>
+        <button class="secondary" id="jpgBtn">📸 Download JPG</button>
+        <button class="secondary" id="excelBtn">📥 Download Excel</button>
+        <span style="flex:1; text-align:right;" id="empCountDisplay">👤 0 employees</span>
+    </div>
+
+    <!-- Roster Table -->
+    <div class="roster-wrapper" id="rosterTableContainer">
+        <table id="rosterTable">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Day</th>
+                    <th>Cycle</th>
+                    <th>G Cover</th>
+                    <th>Prev C</th>
+                    <th colspan="100%">Employees (Starting Shift)</th>
+                </tr>
+            </thead>
+            <tbody id="rosterBody">
+                <tr>
+                    <td colspan="6" style="text-align:center; padding:3rem;">
+                        Add employees, select their starting shifts, and click "Generate Roster"
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Summary Section -->
+    <div id="summarySection" style="margin-top: 2rem; display: none;">
+        <div class="summary-section">
+            <div class="summary-title">📊 Monthly Shift Summary Report</div>
+            <div class="summary-grid" id="summaryGrid"></div>
+            <div style="margin-top:1rem; text-align:center; font-size:0.9rem;" id="restSummary">
+                ✅ C Rest Rule: No violations detected
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer-note">
+        <span>🟢 A=green  🟡 B=yellow  🔴 C=red  🔵 G=blue  🟢🔄 G=cover</span>
+        <span class="badge">✓ Strict C Rest Rule: After C → Next day ONLY B,C,OFF</span>
+    </div>
+</div>
+
+<script>
+(function() {
+    let employees = [];
+    let employeeShifts = {}; // User-selected starting shifts
+    let shiftCounts = {}; // For summary
+    let restViolations = []; // Track any C rest rule violations
+    let coverCounts = {}; // Track how many times G covered
+
+    // DOM elements
+    const monthPicker = document.getElementById('monthPicker');
+    const rotationDays = document.getElementById('rotationDays');
+    const rotationDisplay = document.getElementById('rotationDisplay');
+    const empNameInp = document.getElementById('empName');
+    const empOffDay = document.getElementById('empOffDay');
+    const addEmpBtn = document.getElementById('addEmpBtn');
+    const empListDiv = document.getElementById('employeeListContainer');
+    const empCountSpan = document.getElementById('empCountDisplay');
+    const monthYearHeading = document.getElementById('monthYearHeading');
+    const generateBtn = document.getElementById('generateBtn');
+    const jpgBtn = document.getElementById('jpgBtn');
+    const excelBtn = document.getElementById('excelBtn');
+    const rosterTable = document.getElementById('rosterTable');
+    const rosterBody = document.getElementById('rosterBody');
+    const rosterContainer = document.getElementById('rosterTableContainer');
+    const shiftSelectors = document.getElementById('shiftSelectors');
+    const applyShiftsBtn = document.getElementById('applyShiftsBtn');
+    const resetShiftsBtn = document.getElementById('resetShiftsBtn');
+    const summarySection = document.getElementById('summarySection');
+    const summaryGrid = document.getElementById('summaryGrid');
+    const restSummary = document.getElementById('restSummary');
+
+    let currentRoster = [];
+
+    function updateRotationDisplay() {
+        rotationDisplay.textContent = `Rotation every ${rotationDays.value} days`;
+    }
+    rotationDays.addEventListener('input', updateRotationDisplay);
+    updateRotationDisplay();
+
+    function updateMonthHeading() {
+        const parts = monthPicker.value.split('-');
+        if (parts.length === 2) {
+            const year = parts[0];
+            const monthIndex = parseInt(parts[1],10)-1;
+            const monthName = new Date(year, monthIndex, 1).toLocaleString('default', { month: 'long' });
+            monthYearHeading.innerText = monthName + ' ' + year;
+        }
+    }
+    monthPicker.addEventListener('change', updateMonthHeading);
+    updateMonthHeading();
+
+    // Render shift selectors
+    function renderShiftSelectors() {
+        if (employees.length === 0) {
+            shiftSelectors.innerHTML = '<p style="color:#8899bb; text-align:center;">Add employees first</p>';
+            return;
+        }
+        
+        let html = '';
+        employees.forEach(emp => {
+            const currentShift = employeeShifts[emp.id] || 'A';
+            html += `
+                <div class="employee-shift-selector">
+                    <span style="min-width:120px;">${emp.name}:</span>
+                    <select id="shift-${emp.id}" style="padding:0.3rem; border-radius:16px; flex:1;">
+                        <option value="A" ${currentShift === 'A' ? 'selected' : ''}>A Shift</option>
+                        <option value="B" ${currentShift === 'B' ? 'selected' : ''}>B Shift</option>
+                        <option value="C" ${currentShift === 'C' ? 'selected' : ''}>C Shift</option>
+                        <option value="G" ${currentShift === 'G' ? 'selected' : ''}>G Shift (Cover)</option>
+                    </select>
+                </div>
+            `;
+        });
+        shiftSelectors.innerHTML = html;
+    }
+
+    // Render employee list
+    function renderEmployeeList() {
+        if (employees.length === 0) {
+            empListDiv.innerHTML = '<span style="color:#8899bb;">No employees added yet.</span>';
+            empCountSpan.innerText = '👤 0 employees';
+            employeeShifts = {};
+        } else {
+            let html = '';
+            employees.forEach(emp => {
+                html += `<span class="employee-tag">
+                    👤 ${emp.name} (Off: ${emp.weeklyOff})
+                    <button class="small-remove" data-id="${emp.id}">✖</button>
+                </span>`;
+            });
+            empListDiv.innerHTML = html;
+            empCountSpan.innerText = `👤 ${employees.length} employees`;
+
+            // Initialize shifts for new employees
+            employees.forEach(emp => {
+                if (!employeeShifts[emp.id]) {
+                    employeeShifts[emp.id] = 'A';
+                }
+            });
+
+            // Add remove event listeners
+            document.querySelectorAll('.small-remove').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const id = Number(this.dataset.id);
+                    employees = employees.filter(emp => emp.id !== id);
+                    delete employeeShifts[id];
+                    renderEmployeeList();
+                    renderShiftSelectors();
+                    currentRoster = [];
+                    rosterBody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:3rem;">Employees updated. Select shifts and generate roster.</td></tr>';
+                    summarySection.style.display = 'none';
+                });
+            });
+        }
+        renderShiftSelectors();
+    }
+
+    // Add employee
+    addEmpBtn.addEventListener('click', function() {
+        const name = empNameInp.value.trim();
+        if (!name) { alert('Enter employee name'); return; }
+        
+        const newId = Date.now() + Math.random();
+        employees.push({ 
+            id: newId, 
+            name: name, 
+            weeklyOff: empOffDay.value 
+        });
+        
+        employeeShifts[newId] = 'A';
+        
+        empNameInp.value = '';
+        renderEmployeeList();
+    });
+
+    // Apply selected shifts
+    applyShiftsBtn.addEventListener('click', function() {
+        employees.forEach(emp => {
+            const select = document.getElementById(`shift-${emp.id}`);
+            if (select) {
+                employeeShifts[emp.id] = select.value;
+            }
+        });
+        alert('Starting shifts saved! G-shift employee will cover on off days.');
+        if (currentRoster.length > 0) {
+            generateRoster();
+        }
+    });
+
+    // Reset to A,B,C,G pattern
+    resetShiftsBtn.addEventListener('click', function() {
+        const pattern = ['A', 'B', 'C', 'G'];
+        employees.forEach((emp, index) => {
+            employeeShifts[emp.id] = pattern[index % 4];
+        });
+        renderShiftSelectors();
+        alert('Shifts reset to A,B,C,G pattern');
+        if (currentRoster.length > 0) {
+            generateRoster();
+        }
+    });
+
+    // Generate roster with strict C rest rule
+    function generateRoster() {
+        if (employees.length === 0) {
+            alert('Add employees first');
+            return;
+        }
+
+        const [year, month] = monthPicker.value.split('-').map(Number);
+        const daysInMonth = new Date(year, month, 0).getDate();
+        const rotationCycle = parseInt(rotationDays.value, 10);
+
+        const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const shiftSequence = ['A', 'B', 'C', 'G'];
+        
+        // Initialize shift counts for summary
+        shiftCounts = {};
+        coverCounts = {};
+        employees.forEach(emp => {
+            shiftCounts[emp.id] = { A: 0, B: 0, C: 0, G: 0, OFF: 0 };
+            coverCounts[emp.id] = 0;
+        });
+        
+        // Track last shift for C rest rule
+        let lastShift = {};
+        restViolations = [];
+        
+        const roster = [];
+
+        // Generate each day
+        for (let d = 1; d <= daysInMonth; d++) {
+            const date = new Date(year, month-1, d);
+            const dayName = dayNames[date.getDay()];
+            const dateStr = `${year}-${String(month).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+            
+            // Calculate rotation step
+            const rotationStep = Math.floor((d - 1) / rotationCycle);
+            
+            // Determine who is off today
+            const offToday = employees.filter(emp => emp.weeklyOff === dayName).map(emp => emp.id);
+            
+            // Find G-shift employee (who has starting shift G)
+            const gEmployee = employees.find(emp => employeeShifts[emp.id] === 'G');
+            const gEmployeeId = gEmployee ? gEmployee.id : null;
+            
+            // Create assignments for this day
+            const assignments = {};
+            let coverUsed = false;
+            let coveredShift = null;
+            let coveredBy = null;
+            
+            // First, calculate what shift each employee WOULD work if not off
+            const plannedShifts = {};
+            employees.forEach(emp => {
+                const id = emp.id;
+                if (!offToday.includes(id)) {
+                    const startShift = employeeShifts[id];
+                    const startIndex = shiftSequence.indexOf(startShift);
+                    const shiftIndex = (startIndex + rotationStep) % 4;
+                    plannedShifts[id] = shiftSequence[shiftIndex];
+                }
+            });
+            
+            // Handle G employee's regular shift (if not covering)
+            if (gEmployeeId && !offToday.includes(gEmployeeId)) {
+                const startShift = employeeShifts[gEmployeeId];
+                const startIndex = shiftSequence.indexOf(startShift);
+                const shiftIndex = (startIndex + rotationStep) % 4;
+                plannedShifts[gEmployeeId] = shiftSequence[shiftIndex];
+            }
+            
+            // Now handle off days - G employee covers missing shifts
+            if (gEmployeeId) {
+                const offEmployees = employees.filter(emp => offToday.includes(emp.id) && emp.id !== gEmployeeId);
+                
+                offEmployees.forEach(offEmp => {
+                    // Calculate what shift this off employee would have worked
+                    const startShift = employeeShifts[offEmp.id];
+                    const startIndex = shiftSequence.indexOf(startShift);
+                    const shiftIndex = (startIndex + rotationStep) % 4;
+                    const neededShift = shiftSequence[shiftIndex];
+                    
+                    // Check if G can take this shift (considering C rest rule)
+                    let finalShift = neededShift;
+                    if (lastShift[gEmployeeId] === 'C') {
+                        if (neededShift === 'A' || neededShift === 'G') {
+                            // G cannot take A or G after C, find alternative
+                            const allowedShifts = ['B', 'C'];
+                            finalShift = allowedShifts[Math.floor(Math.random() * allowedShifts.length)];
+                            restViolations.push({
+                                date: dateStr,
+                                employee: gEmployee.name,
+                                from: 'C',
+                                to: neededShift,
+                                fixed: finalShift
+                            });
+                        }
+                    }
+                    
+                    // G employee takes this shift
+                    assignments[gEmployeeId] = finalShift;
+                    coverUsed = true;
+                    coveredShift = finalShift;
+                    coveredBy = offEmp.name;
+                    coverCounts[gEmployeeId]++;
+                    
+                    // Remove G's planned shift if it exists
+                    delete plannedShifts[gEmployeeId];
+                    
+                    // Mark the off employee
+                    assignments[offEmp.id] = 'OFF';
+                });
+            }
+            
+            // Assign shifts for all other employees with strict C rest rule
+            employees.forEach(emp => {
+                const id = emp.id;
+                
+                if (offToday.includes(id)) {
+                    // Already handled off employees
+                    if (!assignments[id]) {
+                        assignments[id] = 'OFF';
+                    }
+                } else if (plannedShifts[id]) {
+                    // This employee has a planned shift
+                    let shift = plannedShifts[id];
+                    
+                    // STRICT C REST RULE: If yesterday was C, today cannot be A or G
+                    if (lastShift[id] === 'C') {
+                        if (shift === 'A' || shift === 'G') {
+                            // Record violation
+                            restViolations.push({
+                                date: dateStr,
+                                employee: emp.name,
+                                from: 'C',
+                                to: shift,
+                                fixed: 'B or C'
+                            });
+                            
+                            // Force to B or C only
+                            const allowedShifts = ['B', 'C'];
+                            // Pick based on rotation to maintain balance
+                            const allowedIndex = (rotationStep + id) % 2;
+                            shift = allowedShifts[allowedIndex];
+                        }
+                    }
+                    
+                    assignments[id] = shift;
+                }
+            });
+            
+            // FINAL SAFETY CHECK - Scan all assignments for C rest violations
+            employees.forEach(emp => {
+                const id = emp.id;
+                const currentShift = assignments[id];
+                
+                if (lastShift[id] === 'C' && currentShift && currentShift !== 'OFF') {
+                    if (currentShift === 'A' || currentShift === 'G') {
+                        // CRITICAL: Force fix any remaining violations
+                        console.error(`CRITICAL: Fixing C rest violation for ${emp.name} on ${dateStr}`);
+                        assignments[id] = 'B';
+                        restViolations.push({
+                            date: dateStr,
+                            employee: emp.name,
+                            from: 'C',
+                            to: currentShift,
+                            fixed: 'B (forced)'
+                        });
+                    }
+                }
+            });
+            
+            // Update shift counts and last shift
+            employees.forEach(emp => {
+                const id = emp.id;
+                const shift = assignments[id];
+                
+                if (shift) {
+                    if (shift === 'OFF') {
+                        shiftCounts[id].OFF++;
+                    } else {
+                        shiftCounts[id][shift]++;
+                    }
+                    lastShift[id] = shift;
+                }
+            });
+            
+            // Get list of employees who had C yesterday (for display)
+            const hadCYesterday = employees.filter(emp => lastShift[emp.id] === 'C').map(emp => emp.name.substring(0,3)).join(',');
+            
+            roster.push({
+                date: dateStr,
+                day: dayName,
+                cycle: rotationStep + 1,
+                coverUsed: coverUsed,
+                coveredShift: coveredShift,
+                coveredBy: coveredBy,
+                hadCYesterday: hadCYesterday || 'None',
+                assignments: assignments
+            });
+        }
+
+        currentRoster = roster;
+        renderRosterTable();
+        renderSummary(daysInMonth);
+    }
+
+    // Render roster table
+    function renderRosterTable() {
+        if (!currentRoster.length) return;
+
+        // Build header with starting shifts
+        let thead = '<tr><th>Date</th><th>Day</th><th>Cycle</th><th>G Cover</th><th>Prev C</th>';
+        employees.forEach(emp => {
+            const startShift = employeeShifts[emp.id] || 'A';
+            const isG = startShift === 'G' ? ' ⭐' : '';
+            thead += `<th>${emp.name}${isG}<br><span style="font-size:0.7rem; font-weight:normal;">Start:${startShift}</span></th>`;
+        });
+        thead += '</tr>';
+
+        let tbody = '';
+        let lastCycle = 0;
+        
+        currentRoster.forEach(day => {
+            // Add separator for new cycles
+            if (day.cycle !== lastCycle && lastCycle !== 0) {
+                tbody += `<tr style="border-top: 3px solid #1e3a5f;"><td colspan="${5 + employees.length}" style="background: #e9eff7; text-align: center; font-weight: bold;">🔄 Cycle ${day.cycle} Starts</td></tr>`;
+            }
+            
+            let row = '<tr>';
+            row += `<td>${day.date}</td>`;
+            row += `<td>${day.day}</td>`;
+            row += `<td style="background: #e9eff7;">C${day.cycle}</td>`;
+            row += `<td>${day.coverUsed ? `🔄 ${day.coveredShift} for ${day.coveredBy}` : '—'}</td>`;
+            row += `<td>${day.hadCYesterday}</td>`;
+            
+            employees.forEach(emp => {
+                const shift = day.assignments[emp.id] || '?';
+                let cssClass = '';
+                
+                if (shift === 'OFF') cssClass = 'shift-OFF';
+                else if (shift === 'A') cssClass = 'shift-A';
+                else if (shift === 'B') cssClass = 'shift-B';
+                else if (shift === 'C') cssClass = 'shift-C';
+                else if (shift === 'G') cssClass = 'shift-G';
+                
+                // Mark if this is a cover shift by G employee
+                if (day.coverUsed && emp.id === employees.find(e => employeeShifts[e.id] === 'G')?.id) {
+                    cssClass += ' shift-cover';
+                }
+                
+                row += `<td class="${cssClass}">${shift}</td>`;
+            });
+            
+            row += '</tr>';
+            tbody += row;
+            lastCycle = day.cycle;
+        });
+
+        rosterTable.innerHTML = `<thead>${thead}</thead><tbody>${tbody}</tbody>`;
+    }
+
+    // Render summary
+    function renderSummary(daysInMonth) {
+        let summaryHtml = '';
+        let totalViolations = restViolations.length;
+        
+        employees.forEach(emp => {
+            const counts = shiftCounts[emp.id];
+            const totalWorking = counts.A + counts.B + counts.C + counts.G;
+            const isG = employeeShifts[emp.id] === 'G';
+            
+            summaryHtml += `
+                <div class="summary-card">
+                    <div class="summary-employee">
+                        ${emp.name} ${isG ? '⭐ (Cover)' : ''}
+                        ${isG ? `<span style="font-size:0.8rem;">Covered ${coverCounts[emp.id]} days</span>` : ''}
+                    </div>
+                    <div class="summary-stats">
+                        <div class="stat-item">A: ${counts.A}</div>
+                        <div class="stat-item">B: ${counts.B}</div>
+                        <div class="stat-item">C: ${counts.C}</div>
+                        <div class="stat-item ${isG ? 'cover-stat' : ''}">G: ${counts.G}</div>
+                        <div class="stat-item">OFF: ${counts.OFF}</div>
+                        <div class="stat-item">Total: ${totalWorking}</div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        summaryGrid.innerHTML = summaryHtml;
+        
+        // Rest rule summary
+        if (totalViolations === 0) {
+            restSummary.innerHTML = '✅ C Rest Rule: No violations detected - Rule strictly enforced';
+            restSummary.style.color = '#4CAF50';
+        } else {
+            restSummary.innerHTML = `⚠️ C Rest Rule: ${totalViolations} potential violations detected and automatically fixed`;
+            restSummary.style.color = '#FFC107';
+        }
+        
+        summarySection.style.display = 'block';
+    }
+
+    // Generate button click
+    generateBtn.addEventListener('click', generateRoster);
+
+    // JPG Export
+    jpgBtn.addEventListener('click', async function() {
+        if (!currentRoster.length) { alert('Generate roster first'); return; }
+        
+        try {
+            jpgBtn.textContent = '📸 Capturing...';
+            jpgBtn.disabled = true;
+            
+            const captureWrapper = document.createElement('div');
+            captureWrapper.style.backgroundColor = '#ffffff';
+            captureWrapper.style.padding = '20px';
+            
+            const title = document.createElement('h2');
+            title.style.textAlign = 'center';
+            title.style.color = '#1e3a5f';
+            title.textContent = `24/7 Industrial Roster - ${monthYearHeading.textContent}`;
+            
+            const rosterClone = rosterTable.cloneNode(true);
+            const summaryClone = summarySection.cloneNode(true);
+            summaryClone.style.display = 'block';
+            
+            captureWrapper.appendChild(title);
+            captureWrapper.appendChild(rosterClone);
+            captureWrapper.appendChild(summaryClone);
+            
+            document.body.appendChild(captureWrapper);
+            
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            const canvas = await html2canvas(captureWrapper, { scale: 2 });
+            
+            document.body.removeChild(captureWrapper);
+            
+            const link = document.createElement('a');
+            link.download = `roster_${monthPicker.value}.jpg`;
+            link.href = canvas.toDataURL('image/jpeg', 0.95);
+            link.click();
+            
+            jpgBtn.textContent = '📸 Download JPG';
+            jpgBtn.disabled = false;
+        } catch (error) {
+            alert('JPG export failed');
+            jpgBtn.textContent = '📸 Download JPG';
+            jpgBtn.disabled = false;
+        }
+    });
+
+    // Excel Export
+    excelBtn.addEventListener('click', function() {
+        if (!currentRoster.length) { alert('Generate roster first'); return; }
+
+        const empNames = employees.map(e => `${e.name} (Start:${employeeShifts[e.id] || 'A'})`);
+        const data = [['Date', 'Day', 'Cycle', 'G Cover', 'Previous C', ...empNames]];
+        
+        currentRoster.forEach(day => {
+            const row = [day.date, day.day, `Cycle ${day.cycle}`, day.coverUsed ? `${day.coveredShift} for ${day.coveredBy}` : '', day.hadCYesterday];
+            employees.forEach(e => row.push(day.assignments[e.id] || '?'));
+            data.push(row);
+        });
+
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.aoa_to_sheet(data);
+        XLSX.utils.book_append_sheet(wb, ws, 'Roster');
+        XLSX.writeFile(wb, `roster_${monthPicker.value}.xlsx`);
+    });
+
+    // Add demo employees
+    setTimeout(() => {
+        if (employees.length === 0) {
+            employees.push({ id: 101, name: 'Alex Smith', weeklyOff: 'Sun' });
+            employees.push({ id: 102, name: 'Blake Lee', weeklyOff: 'Mon' });
+            employees.push({ id: 103, name: 'Casey Kim', weeklyOff: 'Tue' });
+            employees.push({ id: 104, name: 'Jordan Fox', weeklyOff: 'Wed' });
+            
+            employeeShifts = {
+                101: 'A',
+                102: 'B',
+                103: 'C',
+                104: 'G' // Jordan is G-shift (cover)
+            };
+            
+            renderEmployeeList();
+            setTimeout(generateRoster, 200);
+        }
+    }, 100);
+})();
+</script>
+</body>
+</html>
